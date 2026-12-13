@@ -26,6 +26,7 @@ function showPreview(item) {
     page.title = 'PDF preview of ' + item.title;
   }
   get('preview-page').replaceChildren(page);
+  get('preview-help').hidden = Boolean(item.thumbnail);
   const actions = get('preview-links');
   actions.replaceChildren();
   links(actions, item, false);
@@ -146,7 +147,7 @@ function setType(value) {
 }
 
 async function start() {
-  const response = await fetch('./catalog.json');
+  const response = await fetch('./catalog.json?v=2');
   if (!response.ok) throw new Error('Catalogue request failed');
   outlines = await response.json();
   for (const [select, key] of [[subject, 'subject'], [year, 'year'], [pathway, 'pathway'], [publisher, 'publisher']]) {
