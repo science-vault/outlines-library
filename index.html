@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Browse Western Australian sample course outlines and assessment outlines by subject, year level and pathway.">
 <title>Outlines Library · Science Vault</title>
-<link rel="stylesheet" href="style.css?v=2">
-<script type="module" src="app.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=uploads-thumbnails-1">
+<script type="module" src="app.js?v=uploads-thumbnails-1"></script>
 </head>
 <body>
 <a class="skip" href="#catalogue">Skip to catalogue</a>
@@ -17,7 +17,7 @@
 <main class="shell">
 <section class="intro">
 <h1>Outlines Library</h1>
-<p>Browse sample course outlines and assessment outlines for Western Australian senior secondary courses.</p>
+<p>Browse sample course outlines and assessment outlines for Western Australian school courses.</p>
 </section>
 <section id="catalogue" aria-label="Outline catalogue">
 <div class="filters">
@@ -37,8 +37,9 @@
 <div class="display-options"><label class="view">Sort <select id="sort"><option value="recent">Recently added</option><option value="title">Title A–Z</option><option value="teaching">Teaching year</option><option value="publisher">Publisher or school</option></select></label>
 <label class="view">View <select id="view"><option value="grid">Grid</option><option value="directory">Directory</option></select></label></div>
 </div>
-<div class="result-bar"><p id="status" role="status">Loading outlines…</p><button id="reset" class="reset" type="button" hidden>Clear filters</button></div>
+<div class="result-bar"><p id="status" role="status" tabindex="-1">Loading outlines…</p><button id="reset" class="reset" type="button" hidden>Clear filters</button></div>
 <div id="results"></div>
+<nav id="pagination" aria-label="Catalogue pages" hidden><button id="previous" type="button">Previous</button><span id="page-number"></span><button id="next" type="button">Next</button></nav>
 <noscript>Enable JavaScript to search the catalogue.</noscript>
 </section>
 </main>

@@ -60,3 +60,11 @@ dialog::backdrop{background:#0a2031aa}
 .preview-header h2{font-size:1.15rem;margin:0}
 #preview-page iframe{display:block;width:100%;height:min(65vh,680px);border:1px solid var(--line);border-radius:6px}
 #preview-page img{display:block;max-width:100%;max-height:65vh;margin:auto}
+
+#pagination:not([hidden]){display:flex;justify-content:center;align-items:center;gap:14px;margin:22px 0}
+#pagination button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff;font-weight:650}
+#pagination button:disabled{opacity:.55;cursor:default}
+
+.thumbnail-upload{display:grid;place-items:center;height:192px;padding:8px}
+.page-thumbnail{display:block;position:relative;width:148px;height:176px;overflow:hidden}
+.thumbnail .page-thumbnail img{position:absolute;width:1184px;height:880px;max-width:none;object-fit:fill}
