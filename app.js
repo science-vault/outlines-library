@@ -73,7 +73,7 @@ function links(container, item, includePreview = true) {
   }
 }
 
-function renderGrid(items) {
+function renderGrid(items, container = results) {
   for (const item of items) {
     const card = get('card').content.cloneNode(true);
     card.querySelector('article').dataset.type = item.type;
@@ -115,40 +115,84 @@ function renderGrid(items) {
       card.querySelector('article').prepend(button);
     }
     links(card.querySelector('.links'), item);
-    results.append(card);
+    container.append(card);
   }
 }
 
-function renderDirectory(items) {
-  const groups = new Map();
+function cohorts(items) {
+  const grouped = new Map();
   for (const item of items) {
-    const level = typeof item.year === 'number' ? 'Year ' + item.year : 'Year level not stated';
-    const key = [item.publisher, item.subject, level].join(' · ');
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(item);
+    const known = item.publisher && !/not stated/i.test(item.publisher) &&
+      item.subject && !/not stated/i.test(item.subject) &&
+      typeof item.year === 'number' && item.teachingYear;
+    const label = known ? [item.publisher, item.subject, 'Year ' + item.year, item.teachingYear].join(' · ') : '';
+    const key = label || item;
+    if (!grouped.has(key)) grouped.set(key, { label, items: [] });
+    grouped.get(key).items.push(item);
   }
-  for (const [name, entries] of groups) {
-    const group = document.createElement('details');
-    const summary = document.createElement('summary');
-    summary.textContent = name + ' (' + entries.length + ')';
-    group.open = true;
-    group.append(summary);
-    for (const item of entries) {
-      const row = document.createElement('div');
-      row.className = 'directory-row';
-      const title = document.createElement('span');
-      title.textContent = item.title;
-      const meta = document.createElement('p');
-      meta.className = 'dates';
-      meta.textContent = item.publisher + ' · ' + teachingLabel(item) + ' · Added ' + dateFormat.format(new Date(item.added));
-      title.append(meta);
-      const actions = document.createElement('div');
-      actions.className = 'links';
-      links(actions, item);
-      row.append(title, actions);
-      group.append(row);
+  for (const group of grouped.values()) {
+    group.items.sort((a, b) => compare(a.pathway, b.pathway) ||
+      Number(a.type === 'Assessment') - Number(b.type === 'Assessment') || compare(a.title, b.title));
+  }
+  return grouped.values();
+}
+
+function groupPages(groups) {
+  const pages = [{ groups: [], start: 0, count: 0 }];
+  let current = pages[0];
+  for (const group of groups) {
+    if (current.count && current.count + group.items.length > pageSize) {
+      current = { groups: [], start: current.start + current.count, count: 0 };
+      pages.push(current);
     }
-    results.append(group);
+    current.groups.push(group);
+    current.count += group.items.length;
+  }
+  return pages;
+}
+
+function directoryRow(item) {
+  const row = document.createElement('div');
+  row.className = 'directory-row';
+  const title = document.createElement('span');
+  title.textContent = item.title;
+  const meta = document.createElement('p');
+  meta.className = 'dates';
+  meta.textContent = item.publisher + ' · ' + teachingLabel(item) + ' · Added ' + dateFormat.format(new Date(item.added));
+  title.append(meta);
+  const actions = document.createElement('div');
+  actions.className = 'links';
+  links(actions, item);
+  row.append(title, actions);
+  return row;
+}
+
+function renderGroups(groups) {
+  for (const { label, items } of groups) {
+    if (view.value === 'directory') {
+      if (items.length === 1) {
+        results.append(directoryRow(items[0]));
+        continue;
+      }
+      const section = document.createElement('details');
+      const heading = document.createElement('summary');
+      heading.textContent = label + ' (' + items.length + ')';
+      section.open = true;
+      section.append(heading, ...items.map(directoryRow));
+      results.append(section);
+    } else if (items.length === 1) {
+      renderGrid(items);
+    } else {
+      const section = document.createElement('section');
+      section.className = 'outline-group';
+      const heading = document.createElement('h2');
+      heading.textContent = label;
+      const cards = document.createElement('div');
+      cards.className = 'grid';
+      renderGrid(items, cards);
+      section.append(heading, cards);
+      results.append(section);
+    }
   }
 }
 
@@ -172,12 +216,12 @@ function render() {
   else if (sort.value === 'teaching') items.sort((a, b) => (b.teachingYear || 0) - (a.teachingYear || 0) || byTitle(a, b));
   else if (sort.value === 'publisher') items.sort(bySchool);
   else items.sort(byTitle);
-  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+  const pages = groupPages(cohorts(items));
+  const totalPages = pages.length;
   page = Math.min(page, totalPages);
-  const startIndex = (page - 1) * pageSize;
-  const visible = items.slice(startIndex, startIndex + pageSize);
+  const visible = pages[page - 1];
   status.textContent = items.length.toLocaleString('en-AU') + ' of ' + outlines.length.toLocaleString('en-AU') +
-    ' outlines' + (totalPages > 1 ? ' · Showing ' + (startIndex + 1) + '–' + (startIndex + visible.length) : '');
+    ' outlines' + (totalPages > 1 ? ' · Showing ' + (visible.start + 1) + '–' + (visible.start + visible.count) : '');
   get('pagination').hidden = totalPages < 2;
   get('page-number').textContent = 'Page ' + page + ' of ' + totalPages;
   get('previous').disabled = page <= 1;
@@ -190,8 +234,7 @@ function render() {
     empty.className = 'empty';
     empty.textContent = 'No outlines match these filters.';
     results.append(empty);
-  } else if (view.value === 'directory') renderDirectory(visible);
-  else renderGrid(visible);
+  } else renderGroups(visible.groups);
 }
 
 function setType(value) {

@@ -68,3 +68,7 @@ dialog::backdrop{background:#0a2031aa}
 .thumbnail-upload{display:grid;place-items:center;height:192px;padding:8px}
 .page-thumbnail{display:block;position:relative;width:148px;height:176px;overflow:hidden}
 .thumbnail .page-thumbnail img{position:absolute;width:1184px;height:880px;max-width:none;object-fit:fill}
+
+.outline-group{grid-column:1/-1;padding:14px;border:1px solid var(--line);border-radius:12px;background:#e7eef0}
+.outline-group>h2{font-size:1rem;margin:0 0 12px}
+#results.directory>.directory-row{background:#fff;margin-bottom:8px;padding:12px 16px;border:1px solid var(--line);border-radius:9px}
