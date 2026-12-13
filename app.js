@@ -11,6 +11,11 @@ let outlines = [];
 let type = '';
 let page = 1;
 const pageSize = 48;
+const uploadThumbnails = new Map();
+const tileWidth = 148;
+const tileHeight = 176;
+const tileColumns = 8;
+const tilesPerSheet = 40;
 const collator = new Intl.Collator('en-AU', { numeric: true });
 const compare = (a, b) => collator.compare(String(a), String(b));
 
@@ -79,16 +84,33 @@ function renderGrid(items) {
     card.querySelector('h2').textContent = item.title;
     card.querySelector('.publisher').textContent = item.publisher;
     card.querySelector('.dates').textContent = teachingLabel(item) + ' · Added ' + dateFormat.format(new Date(item.added));
-    if (item.thumbnail) {
+    const tile = uploadThumbnails.get(item.word);
+    if (item.thumbnail || tile !== undefined) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'thumbnail';
       button.setAttribute('aria-label', 'Preview — ' + item.title);
-      const page = document.createElement('img');
-      page.src = item.thumbnail;
-      page.alt = '';
-      page.loading = 'lazy';
-      button.append(page);
+      if (item.thumbnail) {
+        const page = document.createElement('img');
+        page.src = item.thumbnail;
+        page.alt = '';
+        page.loading = 'lazy';
+        button.append(page);
+      } else {
+        const sheet = String(Math.floor(tile / tilesPerSheet)).padStart(2, '0');
+        const position = tile % tilesPerSheet;
+        const page = document.createElement('span');
+        page.className = 'page-thumbnail';
+        const image = document.createElement('img');
+        image.src = './previews/uploads/outlines-' + sheet + '.webp';
+        image.alt = '';
+        image.loading = 'lazy';
+        image.style.left = -(position % tileColumns) * tileWidth + 'px';
+        image.style.top = -Math.floor(position / tileColumns) * tileHeight + 'px';
+        page.append(image);
+        button.classList.add('thumbnail-upload');
+        button.append(page);
+      }
       button.addEventListener('click', () => showPreview(item));
       card.querySelector('article').prepend(button);
     }
@@ -189,9 +211,11 @@ async function readJSON(path) {
 }
 
 async function start() {
-  const [starter, manifest] = await Promise.all([
+  const [starter, manifest, thumbnails] = await Promise.all([
     readJSON('./catalog.json?v=2'), readJSON('./catalogue/uploads.json'),
+    readJSON('./previews/uploads/index.json').catch(() => []),
   ]);
+  for (const [file, tile] of thumbnails) uploadThumbnails.set(file, tile);
   const uploaded = await Promise.all(manifest.map(readJSON));
   outlines = starter.concat(...uploaded);
   for (const [select, key] of [[subject, 'subject'], [year, 'year'], [pathway, 'pathway'], [publisher, 'publisher']]) {
