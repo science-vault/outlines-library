@@ -84,7 +84,7 @@ function renderGrid(items, container = results) {
     card.querySelector('h2').textContent = item.title;
     card.querySelector('.publisher').textContent = item.publisher;
     card.querySelector('.dates').textContent = teachingLabel(item) + ' · Added ' + dateFormat.format(new Date(item.added));
-    const tile = uploadThumbnails.get(item.word);
+    const tile = uploadThumbnails.get(item.word || item.pdf);
     if (item.thumbnail || tile !== undefined) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -254,11 +254,12 @@ async function readJSON(path) {
 }
 
 async function start() {
-  const [starter, manifest, thumbnails] = await Promise.all([
-    readJSON('./catalog.json?v=2'), readJSON('./catalogue/uploads.json'),
+  const [starter, manifest, thumbnails, latestThumbnails] = await Promise.all([
+    readJSON('./catalog.json?v=2'), readJSON('./catalogue/uploads.json?batch=2'),
     readJSON('./previews/uploads/index.json').catch(() => []),
+    readJSON('./previews/uploads/batch-2.json').catch(() => []),
   ]);
-  for (const [file, tile] of thumbnails) uploadThumbnails.set(file, tile);
+  for (const [file, tile] of thumbnails.concat(latestThumbnails)) uploadThumbnails.set(file, tile);
   const uploaded = await Promise.all(manifest.map(readJSON));
   outlines = starter.concat(...uploaded);
   for (const [select, key] of [[subject, 'subject'], [year, 'year'], [pathway, 'pathway'], [publisher, 'publisher']]) {
