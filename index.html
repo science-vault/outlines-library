@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Browse Western Australian sample course outlines and assessment outlines by subject, year level and pathway.">
+<title>Outlines Library · Science Vault</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#catalogue">Skip to catalogue</a>
+<header><div class="shell top">
+<a class="brand" href="./"><span aria-hidden="true">✳</span> Science Vault</a>
+<nav aria-label="Main navigation"><a href="https://science-vault.github.io/science-vault-resource-hub/">Resource Hub <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="shell">
+<section class="intro">
+<h1>Outlines Library</h1>
+<p>Browse sample course outlines and assessment outlines for Western Australian senior secondary courses.</p>
+</section>
+<section id="catalogue" aria-label="Outline catalogue">
+<div class="filters">
+<label class="search">Search outlines<input id="search" type="search" placeholder="Try Physics or Year 12"></label>
+<label>Subject<select id="subject"><option value="">All subjects</option></select></label>
+<label>Year level<select id="year"><option value="">All years</option></select></label>
+<label>Pathway<select id="pathway"><option value="">All pathways</option></select></label>
+</div>
+<div class="catalogue-bar">
+<div class="types" aria-label="Outline type" role="group">
+<button type="button" data-type="" aria-pressed="true">All outlines</button>
+<button type="button" data-type="Course" aria-pressed="false">Course outlines</button>
+<button type="button" data-type="Assessment" aria-pressed="false">Assessment outlines</button>
+</div>
+<label class="view">View <select id="view"><option value="grid">Grid</option><option value="directory">Directory</option></select></label>
+</div>
+<div class="result-bar"><p id="status" role="status">Loading outlines…</p><button id="reset" class="reset" type="button" hidden>Clear filters</button></div>
+<div id="results"></div>
+<noscript>Enable JavaScript to search the catalogue.</noscript>
+</section>
+</main>
+<footer class="shell"><a href="https://senior-secondary.scsa.wa.edu.au/syllabus-and-support-materials">School Curriculum and Standards Authority · Syllabus and support materials</a></footer>
+<template id="card">
+<article class="card">
+<div class="thumbnail" aria-hidden="true"><div class="paper"><span></span><i></i><i></i><i></i><i></i></div></div>
+<div class="card-body"><p class="metadata"></p><h2></h2><p class="publisher"></p><div class="links"></div></div>
+</article>
+</template>
+</body>
+</html>
