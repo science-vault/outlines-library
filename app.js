@@ -255,9 +255,9 @@ async function readJSON(path) {
 
 async function start() {
   const [starter, manifest, thumbnails, latestThumbnails] = await Promise.all([
-    readJSON('./catalog.json?v=2'), readJSON('./catalogue/uploads.json?batch=2'),
+    readJSON('./catalog.json?v=2'), readJSON('./catalogue/uploads.json?batch=3'),
     readJSON('./previews/uploads/index.json').catch(() => []),
-    readJSON('./previews/uploads/batch-2.json').catch(() => []),
+    readJSON('./previews/uploads/batch-3.json').catch(() => []),
   ]);
   for (const [file, tile] of thumbnails.concat(latestThumbnails)) uploadThumbnails.set(file, tile);
   const uploaded = await Promise.all(manifest.map(readJSON));
